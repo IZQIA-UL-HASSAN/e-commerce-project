@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+  <main id="content2">
+    <div class="form-container">
+    <h2>Login</h2>
+    <form id = "loginForm">
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Password</label>
+      <input type="password" name="password" required>
+
+      <button type="submit" class="btn1">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+  </div>
+  </main>
+
+
+
+  
+  <script>
+    console.log("login origin:", location.origin);
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("loginForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = form.querySelector('[name="email"]').value.trim();
+    const password = form.querySelector('[name="password"]').value;
+
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+      console.log("LOGIN origin:", location.origin);
+      console.log("LOGIN response:", data);
+
+      if (!res.ok || !data._id) {
+        alert(data.message || "Login failed");
+        return;
+      }
+
+      localStorage.setItem("userId", data._id);
+      localStorage.setItem("token", data.token);
+      console.log("Stored userId:", localStorage.getItem("userId"));
+
+      // IMPORTANT: relative redirect to keep the SAME origin
+      window.location.assign("./home.html");
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Error connecting to server");
+    }
+  });
+});
+</script>
+
+</body>
+<style>
+    /* Reset some defaults */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #0077ff, #00c6ff);
+}
+
+/* Container for form */
+.form-container {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  width: 320px;
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+/* Heading */
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+/* Labels */
+.form-container label {
+  display: block;
+  margin-top: 1rem;
+  font-size: 14px;
+  font-weight: 500;
+  color: #444;
+}
+
+/* Input fields */
+.form-container input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  outline: none;
+  transition: border 0.3s;
+}
+
+.form-container input:focus {
+  border: 1px solid #0077ff;
+  box-shadow: 0 0 5px rgba(0,119,255,0.3);
+}
+
+/* Button */
+.btn1 {
+  margin-top: 1.5rem;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #0077ff;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn1:hover {
+  background: #005ed1;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Small text */
+.form-container p {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 14px;
+}
+
+.form-container a {
+  color: #0077ff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.form-container a:hover {
+  text-decoration: underline;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+
+</html>
